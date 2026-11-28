@@ -75,7 +75,7 @@
     background-size: 100% 4px, 100% 100%; }
   .hero-inner{ padding:96px 24px 84px; text-align:center; position:relative; }
   .boot-line{ font-size:12px; color:var(--mint); background:var(--ink); display:inline-block; padding:6px 12px; margin-bottom:28px; }
-  .boot-line::after{ content:"█"; animation: blink 1s steps(1) infinite; margin-left:4px; }
+  .boot-line::after{ content:"\2588"; animation: blink 1s steps(1) infinite; margin-left:4px; }
   @keyframes blink{ 50%{ opacity:0; } }
   .hero-banner{ image-rendering:pixelated; display:block; margin:0 auto 28px; max-width:90%; height:auto; width:520px; }
   .hero .tagline{ font-family:'Press Start 2P', monospace; font-size:clamp(14px,2.6vw,20px); line-height:1.6; margin:0 0 20px; }
@@ -548,14 +548,14 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
   <nav class='wrap'>
     <a class='logo' expr:href='data:blog.homepageUrl' aria-label='pix3lware home'>
       <img alt='pix3lware' height='28' src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAACFCAYAAADbwO/4AAACUElEQVR42u3dS07CUBiG4e9AEZB4GRpZhIkjN+HQLbgYN+Bm3IAjl+HEEC8JN6F14N+kITEqbf/C6fsmBIq04uOxPSJgGI8vRPWX2PmdpFtJK1teShracldSKimz805h/dS2Ubw+LawTJH1K6tnHOnZ9fpulpAO7Xbqx7rqwXla4b4ldzgrLXVsOtl6w61Z2WZIW9vnPmoS+lHTCuKuvfBTOoPCBHkHhA72Awgd6CoUPNAdCJ2gCmoMhbQF9AIUPdIDCB3oOBQfDqKAzKOotf/TuusQ2ynyTvI8NTyXub6hiRLelxg767KOBrqVXoH0aAe3TFGifFkD7dAq0TzOgfRoC7VMGtE9roPnNkKooYWDVvn+fShq1DfqqAehDdh0+pUBzMIxv7g40IxpoAnp3jYFmehdNAWimd0ATuw6md7vUo/0ob3MKW56SNkLzpyzPOS3Q9cfzOpwaAO3TO9A+nQPt0xLoyL/etkEfA+3TBGhGdFQlQEc+j276uXdNPDH83nYhPUkvkvr6fv3hkaQPW+5LerPz5yoGZKjgvUn37QX7gV0HE3gCGmgCGmigCWigCWiggSag96KmHyYNjGgCGmgCGmigCWigCWiggSaggSaggQaagAaagAYaaAIaaAIaaKAJaKAJaKCBJqCBJqCBBpqABpqABhpoAnofoR+0/f8nKVPWwKlRaEa2E/QUCvbRUUEPoPCBnkPBiI4KegYFB8OooAMUPtB9KBjRUUFPoGBERzfrqPLRrf9uJ/1lW5v3LfvhXH9cdi9/J8cbxly9fQGtyY2B/hQbIgAAAABJRU5ErkJggg=='/>
-      <data:blog.title/>
+      ix3lware
     </a>
     <ul>
       <li><a expr:href='data:blog.homepageUrl'>home</a></li>
       <li><a href='#about'>about</a></li>
       <li><a href='#offerings'>offerings</a></li>
       <li><a href='#gallery'>gallery</a></li>
-      <li><a href='#garage'>3D garage</a></li>
+      <li><a href='#garage'>3D viewer</a></li>
       <li><a href='#blog-section'>blog</a></li>
       <li><a href='#contact'>contact</a></li>
     </ul>
@@ -566,7 +566,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
 <div class='hero'>
   <div class='wrap hero-inner'>
     <span class='boot-line pixel-font'>LOADING PIX3LWARE.EXE</span>
-    <div class='hero-banner'><img alt='pix3lware' src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/branding/pixelware-full-logo.png?v=betrayer-20261125-v35'/></div>
+    <div class='hero-banner'><img alt='pix3lware' src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/branding/pixelware-full-logo.png?v=betrayer-20261128-v36'/></div>
     <p class='tagline'>we draw the world one <span class='hl'>square</span> at a time.</p>
     <p class='sub'>pix3lware is a pixel-art studio &amp; asset shop &#8212; sprites, tilesets, animation packs and commissions for games, brands and people who miss the CRT hum.</p>
     <div class='hero-ctas'>
@@ -715,12 +715,12 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
 
   <div class='wrap garage' id='garage'>
     <div class='section-head'>
-      <span class='eyebrow'>// 3D GARAGE</span>
-      <h2>take it for a spin.</h2>
+      <span class='eyebrow'>// 3D VIEWER</span>
+      <h2>spin it around.</h2>
       <p>Our custom Betrayer character. Drag to look around and zoom in on the details.</p>
     </div>
-    <iframe class='garage-frame' src='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html?v=betrayer-20261125-v35' title='Interactive Betrayer viewer' loading='eager' allow='fullscreen'></iframe>
-    <a class='garage-link' href='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html' target='_blank' rel='noopener'>Open the 3D garage in a new tab &#8599;</a>
+    <iframe class='garage-frame' src='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html?v=betrayer-20261128-v36' title='Interactive Betrayer viewer' loading='eager' allow='fullscreen'></iframe>
+    <a class='garage-link' href='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html' target='_blank' rel='noopener'>Open the 3D viewer in a new tab &#8599;</a>
   </div>
 
 </section>

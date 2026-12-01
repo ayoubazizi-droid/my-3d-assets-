@@ -107,9 +107,17 @@ body.crt-text { filter: none; }
 .site-loader { position: fixed; inset: 0; z-index: 10000; background: #000; color: #fff; display: none; overflow: hidden; font-family: 'Space Mono', monospace; }
 html.booting { overflow: hidden; }
 .booting .site-loader { display: block; }
-.site-loader .loader-film { position: absolute; inset: auto; max-height: none; aspect-ratio: auto; object-fit: fill; display: block; }
-.site-loader .loader-logo { position: absolute; overflow: hidden; opacity: 1; visibility: hidden; mix-blend-mode: screen; pointer-events: none; }
-.site-loader .loader-logo img { position: absolute; max-width: none; image-rendering: auto; }
+.site-loader .loader-film { position: absolute; inset: auto; max-width: none; max-height: none; aspect-ratio: auto; object-fit: fill; display: block; }
+/* Second half of the intro: the black backdrop fades while the film's own black
+   is screened out, so the site appears behind the moving logo. */
+.loader-backdrop { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; pointer-events: none; }
+html.booting.intro-morphing .loader-backdrop { display: block; }
+html.booting.intro-morphing .site-loader { background: transparent; mix-blend-mode: screen; pointer-events: none; }
+html.booting.intro-hero-visible .site-loader { opacity: 0; }
+/* Show the scrollbar already, so the site name does not shift when loading ends. */
+html.booting.intro-morphing { overflow-y: scroll; }
+html.booting .hero .hero-banner { visibility: hidden; }
+html.booting.intro-hero-visible .hero .hero-banner { visibility: visible; }
 .intro-morphing .loader-hud { visibility: hidden; }
 .booting .sound-toggle, .booting .cursor-ring { visibility: hidden; }
 .loader-hud { position: absolute; bottom: max(34px, env(safe-area-inset-bottom)); left: 4vw; width: min(420px, 66vw); z-index: 1001; text-shadow: none; }

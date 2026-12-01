@@ -1,15 +1,9 @@
 {
-  "source": "pix3lware.blend",
-  "frames": [
-    1,
-    148
-  ],
+  "source": "5403eaa3-0001-0110.mkv",
+  "frames": [1, 110],
   "fps": 24.0,
-  "duration_seconds": 6.166666666666667,
-  "camera": "Camera",
-  "animated_meshes": 115,
-  "material": "64x64 baked emission map; original material settings",
-  "hdri_added": false,
-  "render_engine": "BLENDER_EEVEE",
-  "delivery": "720x720 MP4 / WebM; original frames and camera; no retiming"
+  "duration_seconds": 4.5833,
+  "hold_frame": 80,
+  "background_fade_frames": [80, 100],
+  "delivery": "1080x1080 MP4 / WebM; original frames, no retiming"
 }

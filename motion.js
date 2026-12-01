@@ -7,33 +7,41 @@
   const clamp = (v, low = 0, high = 1) => Math.min(high, Math.max(low, v));
   const loader = $('#site-loader');
   const video = $('.loader-film');
-  const loaderLogo = $('.loader-logo img');
-  const logoPlane = $('.loader-logo');
+  const backdrop = $('.loader-backdrop');
   const frame = $('.garage-frame');
   const intro = JSON.parse($('#pix-intro-data').textContent);
-  const filmPlane = intro.planes.find(p => p.role === 'video');
   const logoData = intro.planes.find(p => p.role === 'logo');
-  const websitePlane = intro.planes.find(p => p.role === 'website');
   const firstHidden = plane => plane.curves.find(c => c.path === 'hide_render').points.find(p => p.value === 1).frame;
-  const logoStart = firstHidden(filmPlane);
   const websiteStart = firstHidden(logoData);
-  const cueFrame = logoStart - 1;
-  const heroCueTime = (cueFrame - 1) / intro.fps;
-  let heroFrameCallback;
-  let introClock, currentIntroFrame = intro.start;
-  let cueReached = false, logoReady = false, entering = false;
-  function place(element, bounds) {
-    Object.assign(element.style, {left:`${bounds.x}px`,top:`${bounds.y}px`,
-      width:`${bounds.width}px`,height:`${bounds.height}px`});
-  }
-  function drawIntro(atFrame) {
+  // Intro film: plays to HOLD, waits for the site to be ready, then plays to the end.
+  const FPS = 24, HOLD = 80, FADE_END = 100, LAST = 110;
+  // Measured from the film (square frame): logo width, and the logo's centre
+  // height on frames 80-110 as it rises towards the site name.
+  const LOGO_WIDTH = .5967;
+  const LOGO_Y = [.5,.4992,.4975,.495,.4908,.4858,.48,.4742,.4667,.4592,.4517,.4425,.4333,.425,.415,.4058,
+    .3967,.3875,.3783,.3692,.3608,.3525,.345,.3383,.3317,.3258,.3217,.3175,.315,.3125,.3117];
+  // The film spaces its letters differently from the site name. For each letter:
+  // left and right edge in the logo image, and how far (as a share of the logo's
+  // width) it sits from there on the last film frame.
+  const GLYPHS = [[0,.1137,.0004],[.1512,.2064,-.0132],[.2456,.3398,-.029],[.359,.4531,-.0242],
+    [.4724,.4898,-.0205],[.5091,.6788,-.0152],[.6977,.811,-.0083],[.8296,.8866,-.0037],[.9052,1,.0002]];
+  const SLIDE_MS = 320;
+  let heroFrameCallback, filmTimer, currentIntroFrame = intro.start;
+  let cueReached = false, entering = false, filmDone = false;
+  function placeFilm(atFrame) {
     currentIntroFrame = atFrame;
-    for (const [plane, element] of [[filmPlane,video],[logoData,logoPlane]]) {
-      const bounds = PixIntro.rect(intro,plane,atFrame,innerWidth,innerHeight);
-      place(element,bounds);
-      element.style.visibility = bounds.state.hide_render ? 'hidden' : 'visible';
-      element.style.zIndex = String(Math.round(1000-bounds.vertices[0].depth*100));
-    }
+    const banner = $('.hero-banner')?.getBoundingClientRect();
+    if (!video || !banner) return;
+    // The logo in the film is always exactly as wide as the site name.
+    const side = banner.width / LOGO_WIDTH;
+    const logoY = LOGO_Y[Math.round(clamp(atFrame - HOLD, 0, LAST - HOLD))];
+    // Follow the film's own easing from screen centre to the site name.
+    const travel = (LOGO_Y[0] - logoY) / (LOGO_Y[0] - LOGO_Y.at(-1));
+    const x = innerWidth/2 + (banner.x + banner.width/2 - innerWidth/2) * travel;
+    const y = innerHeight/2 + (banner.y + banner.height/2 - innerHeight/2) * travel;
+    Object.assign(video.style, {left:`${x - side/2}px`, top:`${y - logoY*side}px`,
+      width:`${side}px`, height:`${side}px`});
+    if (backdrop) backdrop.style.opacity = 1 - clamp((atFrame - HOLD) / (FADE_END - HOLD));
     loader.dataset.frame = atFrame.toFixed(3);
   }
   function alignHero() {
@@ -53,7 +61,7 @@
   }
   let preparingEntry = false, entryReady = false, entryAccepted = false;
   function showIntroLogo() {
-    if (!cueReached || !logoReady || !garageLoaded || entering) return;
+    if (!cueReached || !garageLoaded || entering) return;
     if (!entryReady) {
       if (preparingEntry) return;
       preparingEntry = true;
@@ -73,27 +81,66 @@
     }
     if (!entryAccepted) return;
     entering = true;
-    {
-      alignHero();
-      root.classList.add('intro-morphing');
-      // Hold the last movie frame for its full 1/24 second, then evaluate Blender time.
-      introClock = performance.now();
-      function tick(now) {
-        const atFrame = Math.min(intro.end,cueFrame+(now-introClock)*intro.fps/1000);
-        drawIntro(atFrame);
-        if (!PixIntro.evaluate(websitePlane,atFrame).hide_render) dismiss();
-        if (atFrame < intro.end) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+    root.classList.add('intro-morphing');
+    alignHero();
+    placeFilm(HOLD);
+    // If playback is refused or stalls, still let the visitor into the site.
+    filmTimer = setTimeout(finishFilm, 8000);
+    if (!video || video.error) finishFilm();
+    else video.play().catch(finishFilm);
+  }
+  function holdFilm() {
+    if (cueReached) return;
+    cueReached = true;
+    video.pause();
+    video.currentTime = (HOLD - .5) / FPS;
+    placeFilm(HOLD);
+    showIntroLogo();
+  }
+  function onFilmTime(time) {
+    if (!cueReached) {
+      if (time >= (HOLD - 1) / FPS - .001) holdFilm();
+    } else if (entering && !filmDone) {
+      placeFilm(clamp(Math.floor(time * FPS + .01) + 1, HOLD, LAST));
     }
   }
-  function revealHero(mediaTime) {
-    if (mediaTime + .0001 < heroCueTime || cueReached) return;
-    cueReached = true;
-    video?.pause();
-    video.currentTime = heroCueTime;
-    drawIntro(cueFrame);
-    showIntroLogo();
+  // Use decoded frame timestamps where available, so a slow network cannot outrun the film.
+  function watchFilm() {
+    const next = time => { onFilmTime(time); if (!filmDone && !dismissed) watchFilm(); };
+    if (video.requestVideoFrameCallback) {
+      heroFrameCallback = video.requestVideoFrameCallback((_, metadata) => next(metadata.mediaTime));
+    } else requestAnimationFrame(() => next(video.currentTime));
+  }
+  function finishFilm() {
+    if (!entering || filmDone) return;
+    filmDone = true;
+    clearTimeout(filmTimer);
+    placeFilm(LAST);
+    // Hand over in one step, then ease each letter into its place in the site name.
+    root.classList.add('intro-hero-visible');
+    settleName().then(dismiss);
+  }
+  function settleName() {
+    const banner = $('.hero-banner'), name = banner?.querySelector('img');
+    if (!name?.animate) return Promise.resolve();
+    const width = banner.getBoundingClientRect().width;
+    // Convert logo-relative edges into shares of the square logo image.
+    const edge = share => (203 + share * 2699) / 3000 * 100;
+    const letters = GLYPHS.map(([left, right, offset]) => {
+      const letter = name.cloneNode();
+      letter.alt = ''; letter.setAttribute('aria-hidden', 'true');
+      letter.style.clipPath = `inset(0 ${100 - edge(right + .006)}% 0 ${edge(left - .006)}%)`;
+      banner.appendChild(letter);
+      return [letter, offset * width];
+    });
+    name.style.visibility = 'hidden';
+    const moves = letters.map(([letter, x]) => letter.animate(
+      [{transform: `translateX(${x}px) scaleY(1.026)`, filter: 'brightness(1.25)'},
+       {transform: 'none', filter: 'brightness(1)'}],
+      {duration: SLIDE_MS, easing: 'ease-in-out', fill: 'both'}).finished);
+    // The timeout covers background tabs, where animations do not advance.
+    return Promise.race([Promise.allSettled(moves), new Promise(done => setTimeout(done, SLIDE_MS + 400))])
+      .then(() => { name.style.visibility = ''; letters.forEach(([letter]) => letter.remove()); });
   }
   const tasks = new Map();
   let dismissed = false, garageLoaded = false, slowTimer;
@@ -105,10 +152,6 @@
   const retry = $('.loader-retry');
   const playIntro = $('.loader-play');
   const enter = $('.loader-enter');
-  loaderLogo?.decode().then(() => { logoReady = true; showIntroLogo(); }).catch(() => {
-    if (status) status.textContent = 'Logo could not load. Please retry.';
-    if (retry) retry.hidden = false;
-  });
   const garageOrigin = frame ? new URL(frame.src, location.href).origin : '';
   function progress() {
     const value = garageLoaded ? 1 : Math.min(.98, tasks.get('3D garage') || 0);
@@ -118,7 +161,7 @@
   }
   function dismiss() {
     // No timeout and no skip may bypass the actual model's first successful render.
-    if (dismissed || !garageLoaded || !entering || currentIntroFrame < websiteStart) return;
+    if (dismissed || !garageLoaded || !filmDone) return;
     dismissed = true;
     clearTimeout(slowTimer);
     clearTimeout(window.pix3lwareBootWatchdog);
@@ -126,7 +169,7 @@
     scroller?.scrollTo(0, {immediate:true, force:true});
     measure();
     alignHero();
-    // The real interactive page replaces the screenshot plane on its visibility key.
+    // The real interactive page takes over from the film.
     root.classList.add('intro-hero-visible');
     root.classList.remove('booting');
     if (heroFrameCallback !== undefined) video?.cancelVideoFrameCallback?.(heroFrameCallback);
@@ -191,34 +234,15 @@
   loader?.addEventListener('click', enterSite, {signal: gateControls.signal});
   // Explicit muted playback is independent of reduced motion / the page motion control.
   async function playVideo() {
-    if (!video || dismissed || cueReached) return;
-    video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
+    if (!video || dismissed) return;
+    if (cueReached) {
+      // Resume the second half if the browser paused it, for example in a hidden tab.
+      if (entering && !filmDone && !video.ended) video.play().catch(finishFilm);
+      return;
+    }
+    video.muted = true; video.defaultMuted = true; video.loop = false; video.playsInline = true;
     try { await video.play(); if (playIntro) playIntro.hidden = true; }
     catch (_) { if (playIntro) playIntro.hidden = false; }
-  }
-  if (video) {
-    PixIntro.crop(logoData,loaderLogo);
-    drawIntro(intro.start);
-    // Use decoded frame timestamps rather than a timer that could outrun buffering.
-    if (video.requestVideoFrameCallback) {
-      const onVideoFrame = (_, metadata) => {
-        if (!cueReached) drawIntro(Math.min(cueFrame,metadata.mediaTime*intro.fps+1));
-        revealHero(metadata.mediaTime);
-        if (!cueReached) heroFrameCallback = video.requestVideoFrameCallback(onVideoFrame);
-      };
-      heroFrameCallback = video.requestVideoFrameCallback(onVideoFrame);
-    }
-    video.addEventListener('timeupdate', () => {
-      if (!video.requestVideoFrameCallback) revealHero(video.currentTime);
-    });
-    video.addEventListener('error', () => {
-      if (status) status.textContent = 'Intro could not load. Please retry.';
-      if (retry) retry.hidden = false;
-    });
-    video.addEventListener('canplay', playVideo, {once:true});
-    playIntro?.addEventListener('click', playVideo);
-    document.addEventListener('pointerdown', () => { if (!dismissed && video.paused) playVideo(); }, {passive:true});
-    playVideo();
   }
   slowTimer = setTimeout(() => {
     if (!garageLoaded) {
@@ -461,7 +485,7 @@
   window.addEventListener('scroll',requestTick,{passive:true});
   let resizeTimer;
   window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
-    measure(); alignHero(); if (!dismissed) drawIntro(currentIntroFrame);
+    measure(); alignHero(); if (!dismissed) placeFilm(currentIntroFrame);
   },120);});
   window.addEventListener('load',measure,{once:true});
   document.fonts?.ready.then(measure);
@@ -470,4 +494,20 @@
   window.addEventListener('pageshow',event=>{if(event.persisted){dismiss();measure();}});
   applyMotion();
   document.dispatchEvent(new Event('pix3lware:motion-ready'));
+  // Start the film last: it is positioned against the finished hero layout.
+  if (video) {
+    alignHero();
+    placeFilm(intro.start);
+    watchFilm();
+    video.addEventListener('timeupdate', () => onFilmTime(video.currentTime));
+    video.addEventListener('ended', () => { if (cueReached) finishFilm(); else holdFilm(); });
+    video.addEventListener('error', () => {
+      if (status) status.textContent = 'Intro could not load. Please retry.';
+      if (retry) retry.hidden = false;
+    });
+    video.addEventListener('canplay', playVideo, {once:true});
+    playIntro?.addEventListener('click', playVideo);
+    document.addEventListener('pointerdown', () => { if (!dismissed && video.paused) playVideo(); }, {passive:true});
+    playVideo();
+  }
 })();

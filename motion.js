@@ -13,12 +13,11 @@
   const intro = JSON.parse($('#pix-intro-data').textContent);
   const filmPlane = intro.planes.find(p => p.role === 'video');
   const logoData = intro.planes.find(p => p.role === 'logo');
-  const websitePlane = intro.planes.find(p => p.role === 'website');
   const firstHidden = plane => plane.curves.find(c => c.path === 'hide_render').points.find(p => p.value === 1).frame;
-  const logoStart = firstHidden(filmPlane);
   const websiteStart = firstHidden(logoData);
-  const cueFrame = logoStart - 1;
-  const heroCueTime = (cueFrame - 1) / intro.fps;
+  const holdFrame = 80;
+  const transitionEndFrame = 110;
+  const heroCueTime = (holdFrame - 1) / intro.fps;
   let heroFrameCallback;
   let introClock, currentIntroFrame = intro.start;
   let cueReached = false, logoReady = false, entering = false;
@@ -31,7 +30,10 @@
     for (const [plane, element] of [[filmPlane,video],[logoData,logoPlane]]) {
       const bounds = PixIntro.rect(intro,plane,atFrame,innerWidth,innerHeight);
       place(element,bounds);
-      element.style.visibility = bounds.state.hide_render ? 'hidden' : 'visible';
+      const visible = plane === filmPlane
+        ? atFrame < holdFrame && !cueReached
+        : cueReached && !bounds.state.hide_render;
+      element.style.visibility = visible ? 'visible' : 'hidden';
       element.style.zIndex = String(Math.round(1000-bounds.vertices[0].depth*100));
     }
     loader.dataset.frame = atFrame.toFixed(3);
@@ -76,13 +78,30 @@
     {
       alignHero();
       root.classList.add('intro-morphing');
-      // Hold the last movie frame for its full 1/24 second, then evaluate Blender time.
+      const target = $('.hero-banner');
+      const start = PixIntro.rect(intro,logoData,holdFrame,innerWidth,innerHeight);
+      const finish = target.getBoundingClientRect();
+      const from = {x:start.x,y:start.y,width:start.width,height:start.height};
+      const to = {x:finish.left,y:finish.top,width:finish.width,height:finish.height};
       introClock = performance.now();
+      const duration = (transitionEndFrame-holdFrame)*1000/intro.fps;
       function tick(now) {
-        const atFrame = Math.min(intro.end,cueFrame+(now-introClock)*intro.fps/1000);
-        drawIntro(atFrame);
-        if (!PixIntro.evaluate(websitePlane,atFrame).hide_render) dismiss();
-        if (atFrame < intro.end) requestAnimationFrame(tick);
+        const progress = clamp((now-introClock)/duration);
+        const eased = progress*progress*(3-2*progress);
+        const bounds = {
+          x:from.x+(to.x-from.x)*eased,
+          y:from.y+(to.y-from.y)*eased,
+          width:from.width+(to.width-from.width)*eased,
+          height:from.height+(to.height-from.height)*eased
+        };
+        place(logoPlane,bounds);
+        logoPlane.style.visibility = 'visible';
+        logoPlane.style.zIndex = '1001';
+        loader.style.backgroundColor = `rgba(0,0,0,${1-clamp(progress*1.5)})`;
+        currentIntroFrame = holdFrame+progress*(transitionEndFrame-holdFrame);
+        loader.dataset.frame = currentIntroFrame.toFixed(3);
+        if (progress >= 1) dismiss();
+        else requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
     }
@@ -92,7 +111,7 @@
     cueReached = true;
     video?.pause();
     video.currentTime = heroCueTime;
-    drawIntro(cueFrame);
+    drawIntro(holdFrame);
     showIntroLogo();
   }
   const tasks = new Map();
@@ -192,7 +211,7 @@
   // Explicit muted playback is independent of reduced motion / the page motion control.
   async function playVideo() {
     if (!video || dismissed || cueReached) return;
-    video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
+    video.muted = true; video.defaultMuted = true; video.loop = false; video.playsInline = true;
     try { await video.play(); if (playIntro) playIntro.hidden = true; }
     catch (_) { if (playIntro) playIntro.hidden = false; }
   }
@@ -202,7 +221,7 @@
     // Use decoded frame timestamps rather than a timer that could outrun buffering.
     if (video.requestVideoFrameCallback) {
       const onVideoFrame = (_, metadata) => {
-        if (!cueReached) drawIntro(Math.min(cueFrame,metadata.mediaTime*intro.fps+1));
+        if (!cueReached) drawIntro(Math.min(holdFrame,metadata.mediaTime*intro.fps+1));
         revealHero(metadata.mediaTime);
         if (!cueReached) heroFrameCallback = video.requestVideoFrameCallback(onVideoFrame);
       };

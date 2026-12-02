@@ -30,7 +30,7 @@ for filename in ['index.html','blogger-theme.xml']:
  s=s.replace('a few tiles from the archive', 'five styles of pixel art')
  s=s.replace('Swap these for your own sprite exports whenever you like.', 'Explore the colors, resolution and vibe of each style.')
  s=re.sub(r"    <div class='gallery'>.*?\n    </div>(?=\n  </div>)", lambda m:(root/'partials/pixel-styles.html').read_text().rstrip(), s, flags=re.S)
- logo_src=(base if blogger else './')+'assets/branding/pix3lware-logo.png?v='+version
+ logo_src=(base if blogger else './')+'assets/branding/pixelware-full-logo.png?v='+version
  hero_logo="<div class='hero-banner'><img alt='pix3lware' src='"+logo_src+"'/></div>"
  s=re.sub(r"<img alt='pix3lware' class='hero-banner'[^>]+/>", lambda m:hero_logo, s)
  s=re.sub(r"<div class='hero-banner'>.*?</div>", lambda m:hero_logo, s, flags=re.S)

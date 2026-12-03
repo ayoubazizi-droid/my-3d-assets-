@@ -20,12 +20,6 @@
   const LOGO_WIDTH = .5967;
   const LOGO_Y = [.5,.4992,.4975,.495,.4908,.4858,.48,.4742,.4667,.4592,.4517,.4425,.4333,.425,.415,.4058,
     .3967,.3875,.3783,.3692,.3608,.3525,.345,.3383,.3317,.3258,.3217,.3175,.315,.3125,.3117];
-  // The film spaces its letters differently from the site name. For each letter:
-  // left and right edge in the logo image, and how far (as a share of the logo's
-  // width) it sits from there on the last film frame.
-  const GLYPHS = [[0,.1137,.0004],[.1512,.2064,-.0132],[.2456,.3398,-.029],[.359,.4531,-.0242],
-    [.4724,.4898,-.0205],[.5091,.6788,-.0152],[.6977,.811,-.0083],[.8296,.8866,-.0037],[.9052,1,.0002]];
-  const SLIDE_MS = 320;
   let heroFrameCallback, filmTimer, currentIntroFrame = intro.start;
   let cueReached = false, entering = false, filmDone = false;
   function placeFilm(atFrame) {
@@ -44,21 +38,9 @@
     if (backdrop) backdrop.style.opacity = 1 - clamp((atFrame - HOLD) / (FADE_END - HOLD));
     loader.dataset.frame = atFrame.toFixed(3);
   }
-  function alignHero() {
-    const target = $('.hero-banner'), inner = $('.hero-inner');
-    if (!target || !inner) return;
-    const bounds = PixIntro.rect(intro,logoData,websiteStart,innerWidth,innerHeight);
-    PixIntro.crop(logoData,target.querySelector('img'));
-    target.style.width = `${bounds.width}px`;
-    target.style.height = `${bounds.height}px`;
-    inner.style.top = '0px'; inner.style.left = '0px';
-    const actual = target.getBoundingClientRect();
-    const heroElement = $('.hero'), stageElement = $('.hero-stage');
-    const stageTop = stageElement.getBoundingClientRect().top + scrollY;
-    const layoutTop = actual.top - heroElement.getBoundingClientRect().top + stageTop;
-    inner.style.top = `${bounds.y-layoutTop}px`;
-    inner.style.left = `${bounds.x-actual.left}px`;
-  }
+  // The site name is the film's last frame, cropped to the letters, so the page
+  // lays it out normally and the film moves to meet it; nothing needs aligning.
+  function alignHero() {}
   let preparingEntry = false, entryReady = false, entryAccepted = false;
   function showIntroLogo() {
     if (!cueReached || !garageLoaded || entering) return;
@@ -116,31 +98,9 @@
     filmDone = true;
     clearTimeout(filmTimer);
     placeFilm(LAST);
-    // Hand over in one step, then ease each letter into its place in the site name.
+    // The site name is the film's last frame, so hand over in one step.
     root.classList.add('intro-hero-visible');
-    settleName().then(dismiss);
-  }
-  function settleName() {
-    const banner = $('.hero-banner'), name = banner?.querySelector('img');
-    if (!name?.animate) return Promise.resolve();
-    const width = banner.getBoundingClientRect().width;
-    // Convert logo-relative edges into shares of the square logo image.
-    const edge = share => (203 + share * 2699) / 3000 * 100;
-    const letters = GLYPHS.map(([left, right, offset]) => {
-      const letter = name.cloneNode();
-      letter.alt = ''; letter.setAttribute('aria-hidden', 'true');
-      letter.style.clipPath = `inset(0 ${100 - edge(right + .006)}% 0 ${edge(left - .006)}%)`;
-      banner.appendChild(letter);
-      return [letter, offset * width];
-    });
-    name.style.visibility = 'hidden';
-    const moves = letters.map(([letter, x]) => letter.animate(
-      [{transform: `translateX(${x}px) scaleY(1.026)`, filter: 'brightness(1.25)'},
-       {transform: 'none', filter: 'brightness(1)'}],
-      {duration: SLIDE_MS, easing: 'ease-in-out', fill: 'both'}).finished);
-    // The timeout covers background tabs, where animations do not advance.
-    return Promise.race([Promise.allSettled(moves), new Promise(done => setTimeout(done, SLIDE_MS + 400))])
-      .then(() => { name.style.visibility = ''; letters.forEach(([letter]) => letter.remove()); });
+    setTimeout(dismiss, 60);
   }
   const tasks = new Map();
   let dismissed = false, garageLoaded = false, slowTimer;

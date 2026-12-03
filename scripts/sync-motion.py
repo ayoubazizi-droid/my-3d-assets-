@@ -4,7 +4,7 @@ import json, re, shutil, xml.etree.ElementTree as ET
 
 root=Path(__file__).resolve().parents[1]
 base='https://ayoubazizi-droid.github.io/my-3d-assets-/'
-version='intro-20261130-v37'
+version='frame110-20261202-v38'
 viewer=root/'viewer.html'
 viewer.write_text(re.sub(r'(app\.js|style\.css|keyboard-scroll\.js)\?v=[^\x27\x22]+', lambda m:m[1]+'?v='+version, viewer.read_text()))
 critical=""".site-loader{display:none}html.booting{overflow:hidden}.booting .site-loader{display:block;position:fixed;inset:0;z-index:10000;background:#000;color:#fff}.loader-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}body.crt-text{filter:none}"""
@@ -12,8 +12,8 @@ bootstrap="""if('scrollRestoration' in history)history.scrollRestoration='manual
 loader="""<div class='loader-backdrop' aria-hidden='true'></div>
 <div class='site-loader' id='site-loader' aria-label='Loading Betrayer'>
     <video class='loader-film' autoplay='autoplay' muted='muted' playsinline='playsinline' preload='auto' poster='{base}assets/loader/poster.jpg' aria-label='Pix3lware animated intro'>
-      <source src='{base}assets/loader/pix3lware.mp4?v=intro-20261130-v37' type='video/mp4'/>
-      <source src='{base}assets/loader/pix3lware.webm?v=intro-20261130-v37' type='video/webm'/>
+      <source src='{base}assets/loader/pix3lware.mp4?v=frame110-20261202-v38' type='video/mp4'/>
+      <source src='{base}assets/loader/pix3lware.webm?v=frame110-20261202-v38' type='video/webm'/>
     </video>
     <div class='loader-hud'>
       <div class='loader-bottom'><span class='loader-status' role='status'>Loading Betrayer…</span><span class='loader-percent' aria-hidden='true'>00%</span></div>
@@ -30,7 +30,7 @@ for filename in ['index.html','blogger-theme.xml']:
  s=s.replace('a few tiles from the archive', 'five styles of pixel art')
  s=s.replace('Swap these for your own sprite exports whenever you like.', 'Explore the colors, resolution and vibe of each style.')
  s=re.sub(r"    <div class='gallery'>.*?\n    </div>(?=\n  </div>)", lambda m:(root/'partials/pixel-styles.html').read_text().rstrip(), s, flags=re.S)
- logo_src=(base if blogger else './')+'assets/branding/pixelware-full-logo.png?v='+version
+ logo_src=(base if blogger else './')+'assets/branding/pix3lware-frame110.png?v='+version
  hero_logo="<div class='hero-banner'><img alt='pix3lware' src='"+logo_src+"'/></div>"
  s=re.sub(r"<img alt='pix3lware' class='hero-banner'[^>]+/>", lambda m:hero_logo, s)
  s=re.sub(r"<div class='hero-banner'>.*?</div>", lambda m:hero_logo, s, flags=re.S)

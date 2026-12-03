@@ -146,7 +146,7 @@ html.booting.intro-hero-visible .hero .hero-banner { visibility: visible; }
 .hero { background: #10101d; color: var(--bg-panel); }
 .hero-inner { padding-block: 48px; position: relative; }
 .hero .hero-banner { position: relative; display: block; width: min(72.958svh, 80vw); max-width: none; aspect-ratio: 6 / 1; overflow: hidden; margin: 0 auto 28px; filter: none; mix-blend-mode: screen; }
-.hero-banner img { position: absolute; top: 50%; left: -7.45%; width: 111%; max-width: none; height: auto; translate: 0 -50%; image-rendering: auto; }
+.hero-banner img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; image-rendering: auto; }
 .hero-orbit { border-color: #ffffff24; }
 .hero-orbit::before, .hero-orbit::after { box-shadow: 0 0 35px #2fbd8e66; border-color: var(--mint); }
 .motion-ready .scroll-story { height: 320svh; }

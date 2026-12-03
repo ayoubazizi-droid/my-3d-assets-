@@ -243,6 +243,8 @@
 
 
 
+
+
 /* pix-motion:start */
 /* Progressive enhancement: the document remains readable without JavaScript. */
 html { scroll-padding-top: 100px; scroll-behavior: auto !important; }
@@ -392,7 +394,7 @@ html.booting.intro-hero-visible .hero .hero-banner { visibility: visible; }
 .hero { background: #10101d; color: var(--bg-panel); }
 .hero-inner { padding-block: 48px; position: relative; }
 .hero .hero-banner { position: relative; display: block; width: min(72.958svh, 80vw); max-width: none; aspect-ratio: 6 / 1; overflow: hidden; margin: 0 auto 28px; filter: none; mix-blend-mode: screen; }
-.hero-banner img { position: absolute; top: 50%; left: -7.45%; width: 111%; max-width: none; height: auto; translate: 0 -50%; image-rendering: auto; }
+.hero-banner img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; image-rendering: auto; }
 .hero-orbit { border-color: #ffffff24; }
 .hero-orbit::before, .hero-orbit::after { box-shadow: 0 0 35px #2fbd8e66; border-color: var(--mint); }
 .motion-ready .scroll-story { height: 320svh; }
@@ -487,8 +489,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
 <div class='loader-backdrop' aria-hidden='true'></div>
 <div class='site-loader' id='site-loader' aria-label='Loading Betrayer'>
     <video class='loader-film' autoplay='autoplay' muted='muted' playsinline='playsinline' preload='auto' poster='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/loader/poster.jpg' aria-label='Pix3lware animated intro'>
-      <source src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/loader/pix3lware.mp4?v=intro-20261130-v37' type='video/mp4'/>
-      <source src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/loader/pix3lware.webm?v=intro-20261130-v37' type='video/webm'/>
+      <source src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/loader/pix3lware.mp4?v=frame110-20261202-v38' type='video/mp4'/>
+      <source src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/loader/pix3lware.webm?v=frame110-20261202-v38' type='video/webm'/>
     </video>
     <div class='loader-hud'>
       <div class='loader-bottom'><span class='loader-status' role='status'>Loading Betrayer…</span><span class='loader-percent' aria-hidden='true'>00%</span></div>
@@ -499,6 +501,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
     </div>
 </div>
 <!-- pix-loader:end -->
+
+
 
 
 
@@ -584,7 +588,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
 <div class='hero'>
   <div class='wrap hero-inner'>
     <span class='boot-line pixel-font'>LOADING PIX3LWARE.EXE</span>
-    <div class='hero-banner'><img alt='pix3lware' src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/branding/pixelware-full-logo.png?v=intro-20261130-v37'/></div>
+    <div class='hero-banner'><img alt='pix3lware' src='https://ayoubazizi-droid.github.io/my-3d-assets-/assets/branding/pix3lware-frame110.png?v=frame110-20261202-v38'/></div>
     <p class='tagline'>we draw the world one <span class='hl'>square</span> at a time.</p>
     <p class='sub'>pix3lware is a pixel-art studio &amp; asset shop &#8212; sprites, tilesets, animation packs and commissions for games, brands and people who miss the CRT hum.</p>
     <div class='hero-ctas'>
@@ -737,7 +741,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
       <h2>spin it around.</h2>
       <p>Our custom Betrayer character. Drag to look around and zoom in on the details.</p>
     </div>
-    <iframe class='garage-frame' src='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html?v=intro-20261130-v37' title='Interactive Betrayer viewer' loading='eager' allow='fullscreen'></iframe>
+    <iframe class='garage-frame' src='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html?v=frame110-20261202-v38' title='Interactive Betrayer viewer' loading='eager' allow='fullscreen'></iframe>
     <a class='garage-link' href='https://ayoubazizi-droid.github.io/my-3d-assets-/viewer.html' target='_blank' rel='noopener'>Open the 3D viewer in a new tab &#8599;</a>
   </div>
 
@@ -1766,12 +1770,6 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
   const LOGO_WIDTH = .5967;
   const LOGO_Y = [.5,.4992,.4975,.495,.4908,.4858,.48,.4742,.4667,.4592,.4517,.4425,.4333,.425,.415,.4058,
     .3967,.3875,.3783,.3692,.3608,.3525,.345,.3383,.3317,.3258,.3217,.3175,.315,.3125,.3117];
-  // The film spaces its letters differently from the site name. For each letter:
-  // left and right edge in the logo image, and how far (as a share of the logo's
-  // width) it sits from there on the last film frame.
-  const GLYPHS = [[0,.1137,.0004],[.1512,.2064,-.0132],[.2456,.3398,-.029],[.359,.4531,-.0242],
-    [.4724,.4898,-.0205],[.5091,.6788,-.0152],[.6977,.811,-.0083],[.8296,.8866,-.0037],[.9052,1,.0002]];
-  const SLIDE_MS = 320;
   let heroFrameCallback, filmTimer, currentIntroFrame = intro.start;
   let cueReached = false, entering = false, filmDone = false;
   function placeFilm(atFrame) {
@@ -1790,21 +1788,9 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
     if (backdrop) backdrop.style.opacity = 1 - clamp((atFrame - HOLD) / (FADE_END - HOLD));
     loader.dataset.frame = atFrame.toFixed(3);
   }
-  function alignHero() {
-    const target = $('.hero-banner'), inner = $('.hero-inner');
-    if (!target || !inner) return;
-    const bounds = PixIntro.rect(intro,logoData,websiteStart,innerWidth,innerHeight);
-    PixIntro.crop(logoData,target.querySelector('img'));
-    target.style.width = `${bounds.width}px`;
-    target.style.height = `${bounds.height}px`;
-    inner.style.top = '0px'; inner.style.left = '0px';
-    const actual = target.getBoundingClientRect();
-    const heroElement = $('.hero'), stageElement = $('.hero-stage');
-    const stageTop = stageElement.getBoundingClientRect().top + scrollY;
-    const layoutTop = actual.top - heroElement.getBoundingClientRect().top + stageTop;
-    inner.style.top = `${bounds.y-layoutTop}px`;
-    inner.style.left = `${bounds.x-actual.left}px`;
-  }
+  // The site name is the film's last frame, cropped to the letters, so the page
+  // lays it out normally and the film moves to meet it; nothing needs aligning.
+  function alignHero() {}
   let preparingEntry = false, entryReady = false, entryAccepted = false;
   function showIntroLogo() {
     if (!cueReached || !garageLoaded || entering) return;
@@ -1862,31 +1848,9 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';if(location
     filmDone = true;
     clearTimeout(filmTimer);
     placeFilm(LAST);
-    // Hand over in one step, then ease each letter into its place in the site name.
+    // The site name is the film's last frame, so hand over in one step.
     root.classList.add('intro-hero-visible');
-    settleName().then(dismiss);
-  }
-  function settleName() {
-    const banner = $('.hero-banner'), name = banner?.querySelector('img');
-    if (!name?.animate) return Promise.resolve();
-    const width = banner.getBoundingClientRect().width;
-    // Convert logo-relative edges into shares of the square logo image.
-    const edge = share => (203 + share * 2699) / 3000 * 100;
-    const letters = GLYPHS.map(([left, right, offset]) => {
-      const letter = name.cloneNode();
-      letter.alt = ''; letter.setAttribute('aria-hidden', 'true');
-      letter.style.clipPath = `inset(0 ${100 - edge(right + .006)}% 0 ${edge(left - .006)}%)`;
-      banner.appendChild(letter);
-      return [letter, offset * width];
-    });
-    name.style.visibility = 'hidden';
-    const moves = letters.map(([letter, x]) => letter.animate(
-      [{transform: `translateX(${x}px) scaleY(1.026)`, filter: 'brightness(1.25)'},
-       {transform: 'none', filter: 'brightness(1)'}],
-      {duration: SLIDE_MS, easing: 'ease-in-out', fill: 'both'}).finished);
-    // The timeout covers background tabs, where animations do not advance.
-    return Promise.race([Promise.allSettled(moves), new Promise(done => setTimeout(done, SLIDE_MS + 400))])
-      .then(() => { name.style.visibility = ''; letters.forEach(([letter]) => letter.remove()); });
+    setTimeout(dismiss, 60);
   }
   const tasks = new Map();
   let dismissed = false, garageLoaded = false, slowTimer;
